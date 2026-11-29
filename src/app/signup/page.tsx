@@ -1,0 +1,129 @@
+// src/app/signup/page.tsx
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { FaUser, FaEnvelope, FaBuilding, FaChevronRight, FaCheckCircle } from "react-icons/fa";
+
+export default function SignupPage() {
+  const { signup, isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
+  const [formData, setFormData] = useState({ email: "", name: "", company: "" });
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (!formData.email || !formData.name || !formData.company) {
+      setError("All fields are required.");
+      return;
+    }
+    const ok = await signup(formData.email, formData.name, formData.company);
+    if (ok) {
+      router.push("/dashboard");
+    }
+  };
+
+  if (isAuthenticated) {
+    router.push("/dashboard");
+    return null;
+  }
+
+  return (
+    <div className="w-full min-h-screen bg-slate-50 py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden flex items-center justify-center">
+      <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-brand-emerald/5 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-brand-purple/5 rounded-full blur-[100px] pointer-events-none"></div>
+
+      <div className="max-w-md w-full bg-white border border-slate-200 shadow-2xl rounded-3xl p-8 relative z-10 animate-fade-in-up">
+        <div className="flex flex-col items-center gap-2 mb-8">
+          <Link href="/" className="flex items-center gap-2 group">
+            <div className="w-8 h-8 rounded border-2 border-brand-emerald flex items-center justify-center transform rotate-45 bg-brand-emerald/5">
+              <div className="w-3.5 h-3.5 border-t border-l border-brand-emerald"></div>
+            </div>
+            <span className="text-2xl font-extrabold tracking-tight text-slate-800 flex items-center">
+              aro2c<span className="w-1.5 h-1.5 bg-brand-emerald rounded-full ml-0.5"></span>
+            </span>
+          </Link>
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Create Your Account</span>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1 text-left">
+            <label className="text-xs font-bold text-slate-500 uppercase">Full Name</label>
+            <div className="relative">
+              <FaUser className="absolute left-3.5 top-3.5 text-slate-400 text-sm" />
+              <input
+                type="text"
+                required
+                placeholder="Enter your full name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-purple focus:bg-white transition-all text-slate-800"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1 text-left">
+            <label className="text-xs font-bold text-slate-500 uppercase">Business Email</label>
+            <div className="relative">
+              <FaEnvelope className="absolute left-3.5 top-3.5 text-slate-400 text-sm" />
+              <input
+                type="email"
+                required
+                placeholder="name@company.com"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-purple focus:bg-white transition-all text-slate-800"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1 text-left">
+            <label className="text-xs font-bold text-slate-500 uppercase">Company Name</label>
+            <div className="relative">
+              <FaBuilding className="absolute left-3.5 top-3.5 text-slate-400 text-sm" />
+              <input
+                type="text"
+                required
+                placeholder="Enter your company"
+                value={formData.company}
+                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-brand-purple focus:bg-white transition-all text-slate-800"
+              />
+            </div>
+          </div>
+
+          {error && (
+            <p className="text-xs text-red-500 font-bold">{error}</p>
+          )}
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full py-3.5 mt-2 bg-brand-purple hover:bg-brand-purple-hover text-white font-extrabold text-xs rounded-full shadow-lg hover:shadow-xl transition-all duration-300 uppercase tracking-widest cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {isLoading ? "Creating Account..." : "Create Free Account"}
+            <FaChevronRight className="text-[10px]" />
+          </button>
+        </form>
+
+        <div className="mt-6 text-center">
+          <p className="text-xs text-slate-500 font-semibold">
+            Already have an account?{" "}
+            <Link href="/login" className="text-brand-purple font-extrabold hover:underline">
+              Sign In
+            </Link>
+          </p>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-2 text-[10px] text-slate-400 font-semibold">
+          <div className="flex items-center gap-1.5"><FaCheckCircle className="text-brand-emerald" /> No credit card required</div>
+          <div className="flex items-center gap-1.5"><FaCheckCircle className="text-brand-emerald" /> 14-day free trial included</div>
+          <div className="flex items-center gap-1.5"><FaCheckCircle className="text-brand-emerald" /> SOC-2 Type II compliant</div>
+        </div>
+      </div>
+    </div>
+  );
+}
